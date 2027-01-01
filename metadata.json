@@ -1,0 +1,6 @@
+{
+  "name": "PlacementMate AI",
+  "description": "AI-powered campus placement preparation assistant with Aptitude, Coding, Interview Coach, Study Planner, and Career Guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

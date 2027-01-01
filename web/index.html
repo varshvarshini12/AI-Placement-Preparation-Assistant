@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlacementMate AI — Campus Placement Prep Dashboard</title>
+  <style>
+    :root {
+      --primary: #155EEF;
+      --primary-dark: #0B4CD4;
+      --primary-soft: #E8F0FF;
+      --primary-text: #0A358A;
+      --navy: #0A2540;
+      --sky: #0284C7;
+      --sky-soft: #E0F2FE;
+      --sky-text: #075985;
+      --teal: #0D9488;
+      --teal-soft: #CCFBF1;
+      --teal-text: #115E59;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --amber-text: #92400E;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --red-text: #991B1B;
+      --bg: #F4F7FC;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFE;
+      --border: #DCE5F2;
+      --border-strong: #C5D4EA;
+      --text: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --code-bg: #0F172A;
+      --code-header: #1E293B;
+      --code-text: #E2E8F0;
+      --code-accent: #38BDF8;
+      --sidebar-w: 268px;
+      --radius: 16px;
+      --shadow-sm: 0 1px 2px rgba(10, 37, 64, 0.05);
+      --shadow-md: 0 8px 24px rgba(21, 94, 239, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      z-index: 40;
+      transition: transform 0.24s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #38BDF8);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(21, 94, 239, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+      padding: 0 12px;
+      margin-bottom: 8px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-alt);
+      color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      color: var(--amber-text);
+      font-size: 12px;
+    }
+
+    .sidebar-footer strong {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 37, 64, 0.45);
+      z-index: 30;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .topbar-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-sub {
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .content {
+      padding: 26px 28px 48px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Components */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-blue { background: var(--primary-soft); color: var(--primary-text); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky-text); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal-text); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-text); }
+    .badge-red { background: var(--red-soft); color: var(--red-text); }
+    .badge-neutral { background: #EEF2F8; color: var(--muted); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .notice-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      color: var(--amber-text);
+      font-size: 13.5px;
+      margin-bottom: 20px;
+    }
+
+    .notice-banner svg { width: 19px; height: 19px; flex-shrink: 0; margin-top: 2px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      background: linear-gradient(125deg, #0A2540 0%, #155EEF 58%, #0EA5E9 100%);
+      color: #fff;
+      padding: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      right: -70px;
+      top: -90px;
+      pointer-events: none;
+    }
+
+    .hero-copy { max-width: 580px; position: relative; z-index: 1; }
+    .hero h1 { font-size: 30px; line-height: 1.18; font-weight: 800; letter-spacing: -0.03em; margin: 12px 0 10px; }
+    .hero p { color: rgba(255, 255, 255, 0.9); font-size: 15px; margin-bottom: 20px; }
+
+    .hero-art {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.16s, border-color 0.16s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-white { background: #fff; color: var(--primary); }
+    .btn-white:hover { background: #F0F5FF; }
+    .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--red); color: #fff; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label { font-size: 12.5px; color: var(--subtle); font-weight: 600; margin-bottom: 6px; }
+    .stat-value { font-size: 26px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+    .stat-sub { font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 2px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 { font-size: 19px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .feature-icon svg { width: 24px; height: 24px; }
+    .feature-card h3 { font-size: 17px; font-weight: 700; color: var(--navy); }
+    .feature-card p { font-size: 13.5px; color: var(--muted); flex: 1; }
+    .feature-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--primary); }
+
+    /* Form Controls */
+    .control-group { margin-bottom: 16px; }
+    .control-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .segmented {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 96px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn:hover { border-color: var(--primary); }
+    .seg-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .input, .textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .input:focus, .textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.12);
+    }
+
+    .textarea { resize: vertical; min-height: 118px; }
+
+    /* Loading & Error States */
+    .loading-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3.5px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      background: var(--red-soft);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      color: var(--red-text);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Aptitude Options */
+    .option-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-text); font-weight: 600; }
+    .option-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red-text); }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct .option-letter { background: var(--teal); color: #fff; }
+    .option-btn.wrong .option-letter { background: var(--red); color: #fff; }
+
+    .explanation-box {
+      margin-top: 16px;
+      border-radius: 14px;
+      padding: 18px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(21, 94, 239, 0.2);
+    }
+
+    .explanation-box.is-correct {
+      background: #ECFDF8;
+      border-color: rgba(13, 148, 136, 0.35);
+    }
+
+    .shortcut-pill {
+      margin-top: 10px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Code Block */
+    .code-card {
+      background: var(--code-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--code-header);
+      color: var(--code-accent);
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    pre.code-body {
+      padding: 18px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre;
+    }
+
+    .code-output {
+      padding: 11px 16px;
+      background: rgba(30, 41, 59, 0.75);
+      color: #CBD5E1;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12.5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .step-item { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--primary-soft); color: var(--primary-text);
+      font-weight: 700; font-size: 12px; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .trap-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      color: var(--amber-text);
+      font-size: 13.5px;
+    }
+
+    /* Planner Grid */
+    .progress-wrap {
+      background: var(--primary-soft);
+      border: 1px solid rgba(21, 94, 239, 0.2);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin: 18px 0;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #fff;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .task-row.done {
+      background: #ECFDF8;
+      border-color: rgba(13, 148, 136, 0.35);
+    }
+
+    .task-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--teal);
+      margin-top: 2px;
+      cursor: pointer;
+    }
+
+    .task-row.done .task-title { text-decoration: line-through; color: var(--subtle); }
+    .task-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .task-desc { font-size: 12.5px; color: var(--muted); }
+
+    /* Career Role Grid */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .role-btn {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .role-btn:hover { border-color: var(--primary); }
+    .role-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .bullet-list { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text); }
+
+    .score-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(21, 94, 239, 0.25);
+    }
+
+    .score-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .inline-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .justify-between { justify-content: space-between; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .role-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-art { display: none; }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 12px 32px rgba(10, 37, 64, 0.2); }
+      .backdrop.open { display: block; }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .topbar { padding: 12px 16px; }
+      .content { padding: 18px 16px 40px; }
+      .two-col { grid-template-columns: 1fr; }
+      .hero { padding: 24px; }
+      .hero h1 { font-size: 24px; }
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .role-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PlacementMate AI</div>
+          <div class="brand-sub">Campus Prep Hub</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list" id="nav-list"></nav>
+
+      <div class="sidebar-footer">
+        <strong>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Sample Mode (Offline)
+        </strong>
+        Static browser export using verified sample responses. For live server-side Gemini AI, create a Web app project in AI Studio.
+      </div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="topbar-title" id="topbar-title">Dashboard</div>
+            <div class="topbar-sub" id="topbar-sub">Smart campus placement preparation</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="badge badge-amber">Sample Mode</span>
+        </div>
+      </header>
+
+      <main class="content" id="view-root" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Icons ----------
+    const ICONS = {
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>`,
+      aptitude: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/></svg>`,
+      coding: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+      interview: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+      planner: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+      career: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+      arrow: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+      info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`
+    };
+
+    const NAV_ITEMS = [
+      { id: "dashboard", label: "Dashboard", sub: "Smart campus placement preparation", icon: "home" },
+      { id: "aptitude", label: "Aptitude Assistant", sub: "MCQs across Easy, Medium & Hard levels", icon: "aptitude" },
+      { id: "coding", label: "Coding Assistant", sub: "Beginner step-by-step guides in C, Python & Java", icon: "coding" },
+      { id: "interview", label: "Interview Coach", sub: "HR & Technical prompts with answer feedback", icon: "interview" },
+      { id: "planner", label: "Study Planner", sub: "Tailored 7-day weekly preparation timetable", icon: "planner" },
+      { id: "career", label: "Career Guide", sub: "Skill roadmaps for top campus placement roles", icon: "career" }
+    ];
+
+    // ---------- Verified Sample Data ----------
+    const APTITUDE_BANK = [
+      { id: "e1", difficulty: "Easy", topic: "Quantitative", q: "A train 120 meters long crosses a stationary pole in 6 seconds. What is its speed in km/h?", options: ["54 km/h", "60 km/h", "72 km/h", "80 km/h"], correct: 2, exp: "Speed = 120 / 6 = 20 m/s. Multiply by 18/5 to convert to km/h: 20 × 18/5 = 72 km/h.", tip: "10 m/s = 36 km/h, so 20 m/s is immediately 72 km/h." },
+      { id: "e2", difficulty: "Easy", topic: "Quantitative", q: "What is 20% of 250 added to 15% of 200?", options: ["70", "75", "80", "85"], correct: 2, exp: "20% of 250 = 50 and 15% of 200 = 30. Total = 50 + 30 = 80.", tip: "Anchor on 10%: 2×25 = 50 and 20 + 10 = 30." },
+      { id: "e3", difficulty: "Easy", topic: "Logical", q: "Find the next number in the series: 3, 6, 12, 24, 48, ?", options: ["72", "84", "96", "108"], correct: 2, exp: "Each term doubles the previous one (× 2). Therefore, 48 × 2 = 96.", tip: "Check ratios between adjacent terms when numbers grow quickly." },
+      { id: "e4", difficulty: "Easy", topic: "Verbal", q: "Choose the closest synonym to 'CONCISE'.", options: ["Lengthy", "Brief", "Confusing", "Elaborate"], correct: 1, exp: "'Concise' means expressing much clearly in few words. 'Brief' is the best match.", tip: "Eliminate direct antonyms (Lengthy, Elaborate) first." },
+      { id: "m1", difficulty: "Medium", topic: "Quantitative", q: "A completes a project in 12 days and B in 18 days. How long will they take together?", options: ["6.5 days", "7.2 days", "8 days", "9.5 days"], correct: 1, exp: "Combined 1-day work = 1/12 + 1/18 = 5/36. Total time = 36/5 = 7.2 days.", tip: "Shortcut for two workers: (a × b) / (a + b) = 216 / 30 = 7.2." },
+      { id: "m2", difficulty: "Medium", topic: "Quantitative", q: "Find the simple interest on ₹5,000 at 8% p.a. for 3 years.", options: ["₹960", "₹1,100", "₹1,200", "₹1,500"], correct: 2, exp: "SI = (P × R × T) / 100 = (5000 × 8 × 3) / 100 = ₹1,200.", tip: "Effective rate = 8% × 3 = 24%; 24% of 5,000 is 1,200." },
+      { id: "m3", difficulty: "Medium", topic: "Logical", q: "In a code, CODE is written as DPEF. How is JAVA written?", options: ["KBWB", "IBUB", "KBXB", "JCWC"], correct: 0, exp: "Every letter shifts forward by +1: J→K, A→B, V→W, A→B → KBWB.", tip: "Match the first and last letters to eliminate options quickly." },
+      { id: "m4", difficulty: "Medium", topic: "Quantitative", q: "The average of 5 consecutive odd numbers is 27. What is the largest?", options: ["29", "31", "33", "35"], correct: 1, exp: "The average equals the middle term (27). The numbers are 23, 25, 27, 29, 31.", tip: "Middle + 2 × 2 = 31." },
+      { id: "h1", difficulty: "Hard", topic: "Quantitative", q: "Compound interest on ₹10,000 at 10% p.a. compounded annually for 2 years?", options: ["₹2,000", "₹2,050", "₹2,100", "₹2,200"], correct: 2, exp: "Amount = 10000 × (1.1)² = ₹12,100. CI = 12,100 − 10,000 = ₹2,100.", tip: "2-year effective rate = 2r + r²/100 = 21%." },
+      { id: "h2", difficulty: "Hard", topic: "Quantitative", q: "Two fair dice are rolled. What is the probability the sum is 8?", options: ["1/9", "5/36", "1/6", "7/36"], correct: 1, exp: "Favorable pairs: (2,6), (3,5), (4,4), (5,3), (6,2) = 5 out of 36 outcomes.", tip: "Two-dice sums peak at 7 (6 ways) and step down by 1 each side." },
+      { id: "h3", difficulty: "Hard", topic: "Quantitative", q: "A 40 L mixture has milk:water = 3:1. How much water must be added to make it 3:2?", options: ["8 L", "10 L", "12 L", "15 L"], correct: 1, exp: "Milk = 30 L, Water = 10 L. 30 / (10 + x) = 3/2 → 60 = 30 + 3x → x = 10 L.", tip: "Milk stays at 3 parts, so add 1 ratio part (= 10 L) of water." },
+      { id: "h4", difficulty: "Hard", topic: "Logical", q: "In how many ways can 'CODE' be arranged so vowels are always together?", options: ["6", "12", "18", "24"], correct: 1, exp: "Treat (OE) as one block. Arrange C, D, (OE) in 3! = 6 ways × 2! = 2 internal ways = 12.", tip: "Multiply outer block arrangements by internal vowel permutations." }
+    ];
+
+    const CODING_PROBLEMS = [
+      "Reverse a String",
+      "Check Palindrome Number",
+      "Fibonacci Series",
+      "Find Largest Element in Array",
+      "Check Prime Number",
+      "Two Sum (Beginner)"
+    ];
+
+    function getCodingLesson(lang, title) {
+      const lower = title.toLowerCase();
+      if (lower.includes("palindrome")) {
+        return {
+          title: "Check Palindrome Number", lang, diff: "Easy",
+          summary: "Reverse the digits mathematically using modulo (%) and integer division, then compare against the original value.",
+          steps: ["Save the original number before changing it.", "Extract the last digit using n % 10.", "Build the reversed number: rev = rev * 10 + digit.", "Drop the last digit via integer division by 10.", "Compare original == rev after the loop."],
+          code: lang === "C"
+            ? `#include <stdio.h>\n\nint main() {\n    int n = 12321, original = n, rev = 0;\n    while (n > 0) {\n        rev = rev * 10 + (n % 10);\n        n /= 10;\n    }\n    printf("%d is %s\\n", original, (original == rev) ? "Palindrome" : "Not Palindrome");\n    return 0;\n}`
+            : lang === "Python"
+            ? `def is_palindrome(n: int) -> bool:\n    if n < 0:\n        return False\n    original, rev = n, 0\n    while n > 0:\n        rev = rev * 10 + (n % 10)\n        n //= 10\n    return original == rev\n\nprint("12321 ->", is_palindrome(12321))`
+            : `public class PalindromeNumber {\n    public static boolean isPalindrome(int n) {\n        if (n < 0) return false;\n        int original = n, rev = 0;\n        while (n > 0) {\n            rev = rev * 10 + (n % 10);\n            n /= 10;\n        }\n        return original == rev;\n    }\n    public static void main(String[] args) {\n        System.out.println("12321 -> " + isPalindrome(12321));\n    }\n}`,
+          output: lang === "C" ? "12321 is Palindrome" : "12321 -> true",
+          time: "O(d) — d digits", space: "O(1)",
+          trap: "Forgetting to store original = n causes you to compare rev with 0."
+        };
+      }
+      if (lower.includes("fibonacci")) {
+        return {
+          title: "Fibonacci Series", lang, diff: "Easy",
+          summary: "Generate Fibonacci numbers iteratively by tracking just the previous two terms.",
+          steps: ["Initialize a = 0 and b = 1.", "Loop n times and print a.", "Calculate next = a + b.", "Shift forward: a = b, b = next."],
+          code: lang === "C"
+            ? `#include <stdio.h>\n\nint main() {\n    int n = 7, a = 0, b = 1;\n    for (int i = 0; i < n; i++) {\n        printf("%d ", a);\n        int next = a + b;\n        a = b;\n        b = next;\n    }\n    printf("\\n");\n    return 0;\n}`
+            : lang === "Python"
+            ? `def fibonacci(n: int) -> list[int]:\n    a, b = 0, 1\n    out = []\n    for _ in range(n):\n        out.append(a)\n        a, b = b, a + b\n    return out\n\nprint(fibonacci(7))`
+            : `public class Fibonacci {\n    public static void main(String[] args) {\n        int n = 7, a = 0, b = 1;\n        for (int i = 0; i < n; i++) {\n            System.out.print(a + " ");\n            int next = a + b;\n            a = b;\n            b = next;\n        }\n    }\n}`,
+          output: lang === "Python" ? "[0, 1, 1, 2, 3, 5, 8]" : "0 1 1 2 3 5 8",
+          time: "O(n)", space: "O(1) iterative",
+          trap: "Naive recursion takes O(2^n) and often times out in placement coding tests."
+        };
+      }
+      if (lower.includes("largest")) {
+        return {
+          title: "Find Largest Element in Array", lang, diff: "Easy",
+          summary: "Scan the array once and keep track of the largest element seen so far.",
+          steps: ["Assume arr[0] is the initial maximum.", "Loop from index 1 to n - 1.", "If arr[i] > max, update max = arr[i].", "Print max when the loop finishes."],
+          code: lang === "C"
+            ? `#include <stdio.h>\n\nint main() {\n    int arr[] = {14, 72, 38, 91, 45};\n    int max = arr[0];\n    for (int i = 1; i < 5; i++)\n        if (arr[i] > max) max = arr[i];\n    printf("Largest: %d\\n", max);\n    return 0;\n}`
+            : lang === "Python"
+            ? `def find_largest(nums: list[int]) -> int:\n    largest = nums[0]\n    for val in nums[1:]:\n        if val > largest:\n            largest = val\n    return largest\n\nprint("Largest:", find_largest([14, 72, 38, 91, 45]))`
+            : `public class LargestElement {\n    public static void main(String[] args) {\n        int[] arr = {14, 72, 38, 91, 45};\n        int max = arr[0];\n        for (int i = 1; i < arr.length; i++)\n            if (arr[i] > max) max = arr[i];\n        System.out.println("Largest: " + max);\n    }\n}`,
+          output: "Largest: 91",
+          time: "O(n)", space: "O(1)",
+          trap: "Initializing max = 0 breaks when all array numbers are negative."
+        };
+      }
+      if (lower.includes("prime")) {
+        return {
+          title: "Check Prime Number", lang, diff: "Medium",
+          summary: "Only test divisors up to √n because factors always appear in pairs.",
+          steps: ["Numbers <= 1 are not prime.", "Check divisors i from 2 while i * i <= n.", "If n % i == 0, return false immediately.", "Otherwise return true."],
+          code: lang === "C"
+            ? `#include <stdio.h>\n\nint isPrime(int n) {\n    if (n <= 1) return 0;\n    for (int i = 2; i * i <= n; i++)\n        if (n % i == 0) return 0;\n    return 1;\n}\nint main() {\n    printf("29 -> %s\\n", isPrime(29) ? "Prime" : "Not Prime");\n    return 0;\n}`
+            : lang === "Python"
+            ? `def is_prime(n: int) -> bool:\n    if n <= 1:\n        return False\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 1\n    return True\n\nprint("29 ->", "Prime" if is_prime(29) else "Not Prime")`
+            : `public class PrimeCheck {\n    public static boolean isPrime(int n) {\n        if (n <= 1) return false;\n        for (int i = 2; i * i <= n; i++)\n            if (n % i == 0) return false;\n        return true;\n    }\n    public static void main(String[] args) {\n        System.out.println("29 -> " + (isPrime(29) ? "Prime" : "Not Prime"));\n    }\n}`,
+          output: "29 -> Prime",
+          time: "O(√n)", space: "O(1)",
+          trap: "1 is neither prime nor composite — always guard with n <= 1."
+        };
+      }
+      if (lower.includes("two sum")) {
+        return {
+          title: "Two Sum (Beginner)", lang, diff: "Medium",
+          summary: lang === "C" ? "Nested-loop beginner approach checking every unique pair (i, j)." : "Use a hash map / dict to look up the complement (target - num) in O(1) average time.",
+          steps: lang === "C"
+            ? ["Loop i from 0 to n - 1.", "Loop j from i + 1 to n - 1.", "If nums[i] + nums[j] == target, print (i, j)."]
+            : ["Create an empty dictionary/HashMap mapping value → index.", "For each num at i, compute need = target - num.", "If need is in map, return [map[need], i].", "Otherwise store num → i."],
+          code: lang === "C"
+            ? `#include <stdio.h>\n\nint main() {\n    int nums[] = {2, 7, 11, 15}, target = 9;\n    for (int i = 0; i < 4; i++)\n        for (int j = i + 1; j < 4; j++)\n            if (nums[i] + nums[j] == target) {\n                printf("Indices: %d, %d\\n", i, j);\n                return 0;\n            }\n    return 0;\n}`
+            : lang === "Python"
+            ? `def two_sum(nums: list[int], target: int) -> list[int]:\n    seen = {}\n    for i, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return [seen[need], i]\n        seen[num] = i\n    return []\n\nprint("Indices:", two_sum([2, 7, 11, 15], 9))`
+            : `import java.util.*;\n\npublic class TwoSum {\n    public static int[] find(int[] nums, int target) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int need = target - nums[i];\n            if (seen.containsKey(need)) return new int[]{seen.get(need), i};\n            seen.put(nums[i], i);\n        }\n        return new int[]{};\n    }\n    public static void main(String[] args) {\n        int[] r = find(new int[]{2, 7, 11, 15}, 9);\n        System.out.println("Indices: " + r[0] + ", " + r[1]);\n    }\n}`,
+          output: lang === "Python" ? "Indices: [0, 1]" : "Indices: 0, 1",
+          time: lang === "C" ? "O(n²)" : "O(n)", space: lang === "C" ? "O(1)" : "O(n)",
+          trap: "In nested loops, start j = i + 1 so you don't reuse the same element."
+        };
+      }
+      return {
+        title: title || "Reverse a String", lang, diff: "Easy",
+        summary: "Use two pointers moving inward from both ends to swap characters cleanly.",
+        steps: ["Set left = 0 and right = length - 1.", "While left < right, swap characters at left and right.", "Increment left and decrement right.", "Print the reversed string when pointers cross."],
+        code: lang === "C"
+          ? `#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char s[] = "placement";\n    int left = 0, right = strlen(s) - 1;\n    while (left < right) {\n        char tmp = s[left];\n        s[left++] = s[right];\n        s[right--] = tmp;\n    }\n    printf("Reversed: %s\\n", s);\n    return 0;\n}`
+          : lang === "Python"
+          ? `def reverse_string(text: str) -> str:\n    chars = list(text)\n    left, right = 0, len(chars) - 1\n    while left < right:\n        chars[left], chars[right] = chars[right], chars[left]\n        left += 1\n        right -= 1\n    return "".join(chars)\n\nprint("Reversed:", reverse_string("placement"))`
+          : `public class ReverseString {\n    public static String reverse(String text) {\n        char[] chars = text.toCharArray();\n        int left = 0, right = chars.length - 1;\n        while (left < right) {\n            char tmp = chars[left];\n            chars[left++] = chars[right];\n            chars[right--] = tmp;\n        }\n        return new String(chars);\n    }\n    public static void main(String[] args) {\n        System.out.println("Reversed: " + reverse("placement"));\n    }\n}`,
+        output: "Reversed: tnemecalp",
+        time: "O(n)", space: lang === "C" ? "O(1)" : "O(n)",
+        trap: "Looping past the midpoint swaps characters twice and restores the original string."
+      };
+    }
+
+    const INTERVIEW_BANK = [
+      { id: "hr1", type: "HR", category: "Introduction", prompt: "Tell me about yourself and why you are excited about this campus placement opportunity.", hint: "Use Present → Past → Future: degree & focus, one key project result, and why this role fits.", keys: ["Degree & skills", "Concrete project", "Role alignment"], model: "I'm a final-year computer science student passionate about building reliable apps. Recently I built a campus placement tracker using SQL and Python that cut manual spreadsheet work for 120 students. I'm excited to apply my problem-solving fundamentals to real production systems while learning from experienced engineers." },
+      { id: "hr2", type: "HR", category: "Behavioral (STAR)", prompt: "Describe a challenging team project or deadline you faced. How did you handle it?", hint: "Use STAR: Situation, Task, Action you took, and measurable Result.", keys: ["Situation", "Ownership & action", "Outcome"], model: "During our semester capstone, one teammate fell ill a week before the demo. I broke the remaining tasks into daily milestones, handled the API integration tests, and ran 15-minute stand-ups. We shipped on time and earned the top evaluation in our lab." },
+      { id: "hr3", type: "HR", category: "Self-Awareness", prompt: "What is one weakness you are actively working to improve right now?", hint: "Pick a genuine habit and show the concrete steps you're taking to improve it.", keys: ["Honest weakness", "Active habit", "Visible progress"], model: "Early in college, I often jumped straight into coding before listing edge cases. Now I spend five minutes writing down inputs, constraints, and test cases before typing. That habit noticeably improved my accuracy in timed assessments." },
+      { id: "t1", type: "Technical", category: "OOP Concepts", prompt: "What is the difference between abstraction and encapsulation in OOP?", hint: "Compare hiding implementation complexity vs bundling and protecting data.", keys: ["Abstraction hides how", "Encapsulation protects data", "Example"], model: "Abstraction hides unnecessary implementation details and exposes only what an object does, typically using interfaces or abstract classes. Encapsulation bundles data and methods together while restricting direct access using modifiers like private with getters and setters." },
+      { id: "t2", type: "Technical", category: "DBMS & SQL", prompt: "What is the difference between WHERE and HAVING clauses in SQL?", hint: "Think about row filtering before GROUP BY vs group filtering after aggregation.", keys: ["WHERE = rows", "HAVING = groups", "Aggregate functions"], model: "WHERE filters individual rows before grouping happens and cannot use aggregate functions. HAVING filters the grouped results produced by GROUP BY using aggregate conditions such as HAVING COUNT(*) > 5." },
+      { id: "t3", type: "Technical", category: "Data Structures", prompt: "When would you choose a HashMap/Dictionary over an Array?", hint: "Contrast O(1) key-based lookup with ordered index storage.", keys: ["O(1) lookup", "Memory trade-off", "Use case"], model: "A HashMap excels when you need fast O(1) average lookup by a unique key, such as frequency counting or caching. An array is preferable for compact, ordered index access and lower memory overhead." }
+    ];
+
+    const CAREER_DATA = {
+      "Software Developer": {
+        overview: "Design, build, test, and maintain reliable software applications, APIs, and scalable backend or mobile systems.",
+        skills: ["Data Structures & Algorithms (Arrays, Hashing, Trees, Graphs)", "Object-Oriented Programming & Clean Code", "REST APIs, Databases (SQL/NoSQL) & Git", "OS, Computer Networks & Debugging Fundamentals"],
+        tools: ["Java / Python / C++", "Git & GitHub", "Web / Android Frameworks", "Docker & Unit Testing"],
+        projects: ["Full-Stack Campus Placement Portal with Auth", "Expense Splitter App with Clean Architecture", "URL Shortener API with Caching & Analytics"],
+        interview: ["Timed DSA problem solving", "Deep dive into 1–2 resume projects", "Core CS theory (OOP, DBMS, OS)"],
+        milestone: "Solve 50 core DSA problems and publish 2 tested projects on GitHub."
+      },
+      "Data Analyst": {
+        overview: "Turn raw business datasets into clear dashboards, metrics, and actionable insights for product and operations teams.",
+        skills: ["SQL (Joins, GROUP BY, CTEs, Window Functions)", "Statistics (Mean/Median, Variance, Probability, A/B testing)", "Data Cleaning & Exploratory Data Analysis (EDA)", "KPI Design & Business Storytelling"],
+        tools: ["Excel / Google Sheets", "Power BI or Tableau", "Python (Pandas, Matplotlib)", "MySQL / PostgreSQL"],
+        projects: ["E-Commerce Sales & Cohort Retention Dashboard", "College Placement Trends Analyzer (SQL + Power BI)", "Customer Churn Root-Cause Report"],
+        interview: ["Live SQL query writing", "Explaining dashboard business impact", "Guesstimates & metric drop analysis"],
+        milestone: "Complete 25 SQL join/window problems and publish 1 interactive dashboard."
+      },
+      "AI/ML Engineer": {
+        overview: "Train, optimize, evaluate, and deploy machine learning and generative AI models into production systems.",
+        skills: ["Python Programming & Vectorized Math (NumPy)", "Linear Algebra, Calculus Basics & Probability", "Supervised/Unsupervised ML & Evaluation Metrics", "Deep Learning, Prompt Engineering & Model Serving"],
+        tools: ["PyTorch / TensorFlow", "scikit-learn", "Hugging Face", "FastAPI & Cloud Deployment"],
+        projects: ["Resume-to-Job Semantic Matcher with Embeddings", "Image Defect Classifier with Evaluation Dashboard", "RAG Study Assistant over Lecture PDFs"],
+        interview: ["Bias-variance tradeoff & overfitting", "Choosing precision vs recall", "Python coding + model deployment pipeline"],
+        milestone: "Train, evaluate, and deploy 1 end-to-end ML model behind a REST API."
+      },
+      "Data Scientist": {
+        overview: "Combine statistical modeling, experimentation, and machine learning to extract predictive insights from complex data.",
+        skills: ["Inferential Statistics & Hypothesis Testing", "Feature Engineering & Predictive Modeling", "SQL Analytics & Large-Scale Data Wrangling", "Communicating Model Insights to Leaders"],
+        tools: ["Python (Pandas, SciPy, scikit-learn)", "R or SQL", "Jupyter Notebooks", "Tableau / Seaborn"],
+        projects: ["Dynamic Pricing Demand Forecast Model", "A/B Experimentation Simulator for Checkout Flows", "Credit Risk Scoring Pipeline with SHAP Explainability"],
+        interview: ["Probability & statistics puzzles", "Experiment design & p-value interpretation", "End-to-end ML case study"],
+        milestone: "Document 1 reproducible notebook explaining feature choices & metrics."
+      }
+    };
+
+    const ROLE_FOCUS = {
+      "Software Developer": ["Arrays & Strings", "Linked Lists & Stacks", "OOP & Design Basics", "SQL Joins & DBMS", "Trees & Recursion", "OS & Networks Basics"],
+      "Data Analyst": ["SQL Aggregations & Joins", "Excel Pivot Tables", "Python Pandas Cleaning", "Power BI / Tableau", "Probability & Stats", "Case Study Storytelling"],
+      "AI/ML Engineer": ["Python & NumPy", "Linear Algebra & Stats", "Supervised ML Models", "Feature Engineering", "Neural Network Basics", "Model Evaluation"],
+      "Data Scientist": ["Hypothesis Testing", "EDA with Pandas", "Regression & Classification", "SQL Window Functions", "A/B Testing Design", "End-to-End Case Study"]
+    };
+
+    // ---------- Persistent State ----------
+    const STORAGE_KEY = "placementmate_web_state_v1";
+    function loadSaved() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch { return {}; }
+    }
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          stats: state.stats,
+          completedTasks: Array.from(state.completedTasks)
+        }));
+      } catch {}
+    }
+
+    const saved = loadSaved();
+    const state = {
+      view: "dashboard",
+      stats: Object.assign({ aptAnswered: 0, aptCorrect: 0, codingViewed: 0, interviews: 0 }, saved.stats || {}),
+      aptDiff: "Easy",
+      aptTopic: "Mixed",
+      aptCurrent: null,
+      aptSelected: null,
+      aptSeen: [],
+      codeLang: "Python",
+      codeProblem: CODING_PROBLEMS[0],
+      codeCustom: "",
+      codeLesson: null,
+      intType: "HR",
+      intCurrent: null,
+      intAnswer: "",
+      intFeedback: null,
+      intError: null,
+      intSeen: [],
+      planSkill: "Beginner",
+      planRole: "Software Developer",
+      planHours: 4,
+      planData: null,
+      completedTasks: new Set(saved.completedTasks || []),
+      careerRole: "Software Developer",
+      loading: false,
+      loadingMsg: ""
+    };
+
+    // Init default content
+    state.aptCurrent = pickAptitude();
+    state.codeLesson = getCodingLesson(state.codeLang, state.codeProblem);
+    state.intCurrent = pickInterview();
+    state.planData = buildWeeklyPlan();
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function pickAptitude() {
+      let pool = APTITUDE_BANK.filter(q => q.difficulty === state.aptDiff && (state.aptTopic === "Mixed" || q.topic === state.aptTopic));
+      if (!pool.length) pool = APTITUDE_BANK.filter(q => q.difficulty === state.aptDiff);
+      let fresh = pool.filter(q => !state.aptSeen.includes(q.id));
+      const chosen = (fresh.length ? fresh : pool)[0];
+      state.aptSeen.push(chosen.id);
+      if (state.aptSeen.length > 10) state.aptSeen = [];
+      return chosen;
+    }
+
+    function pickInterview() {
+      const pool = INTERVIEW_BANK.filter(q => q.type === state.intType);
+      const fresh = pool.filter(q => !state.intSeen.includes(q.id));
+      const chosen = (fresh.length ? fresh : pool)[0];
+      state.intSeen.push(chosen.id);
+      if (state.intSeen.length > 5) state.intSeen = [];
+      return chosen;
+    }
+
+    function buildWeeklyPlan() {
+      const focus = ROLE_FOCUS[state.planRole];
+      const mDur = state.planHours <= 2 ? "45 min" : state.planHours <= 4 ? "1.5 hr" : "2 hr";
+      const aDur = mDur;
+      const eDur = state.planHours <= 2 ? "30 min" : state.planHours <= 4 ? "1 hr" : "2 hr";
+      const pace = state.planSkill === "Beginner" ? "focus on fundamentals and step-by-step clarity"
+        : state.planSkill === "Intermediate" ? "balance timed drills with project polish"
+        : "prioritize mock rounds, speed, and edge cases";
+      return {
+        goal: `${state.planSkill} ${state.planRole} plan (${state.planHours} hrs/day) — ${pace}.`,
+        days: [
+          { day: "Monday", theme: "Foundations & Speed", tasks: [["mon1", "Morning", "Quantitative Aptitude", "Percentages, ratios & mental shortcuts", mDur], ["mon2", "Afternoon", focus[0], "Core concepts + 3 practice problems", aDur], ["mon3", "Evening", "Resume Polish", "Quantify 1 project impact metric", eDur]] },
+          { day: "Tuesday", theme: "Core Technical Depth", tasks: [["tue1", "Morning", "Logical Reasoning", "Number series & coding-decoding", mDur], ["tue2", "Afternoon", focus[1], "Hands-on practice + dry run notes", aDur], ["tue3", "Evening", "HR Prep", "Draft 60-sec 'Tell me about yourself'", eDur]] },
+          { day: "Wednesday", theme: "Database & Theory", tasks: [["wed1", "Morning", "Verbal Ability", "Reading comprehension & grammar drills", mDur], ["wed2", "Afternoon", focus[2], "Concept sheet + flashcards", aDur], ["wed3", "Evening", "Mock Quiz", "15 timed aptitude questions", eDur]] },
+          { day: "Thursday", theme: "Applied Problem Solving", tasks: [["thu1", "Morning", "Data Interpretation", "Tables, charts & % change", mDur], ["thu2", "Afternoon", focus[3], "Timed drill + complexity review", aDur], ["thu3", "Evening", "Portfolio Check", "Clean README & screenshots on GitHub", eDur]] },
+          { day: "Friday", theme: "Interview Readiness", tasks: [["fri1", "Morning", "Weak Spot Review", "Re-solve mistakes from Mon–Thu", mDur], ["fri2", "Afternoon", focus[4], "Explain one module aloud", aDur], ["fri3", "Evening", "STAR Stories", "Prepare 2 teamwork & leadership stories", eDur]] },
+          { day: "Saturday", theme: "Full Simulation", tasks: [["sat1", "Morning", "Online Test Sim", "45-min aptitude + coding simulation", mDur], ["sat2", "Afternoon", focus[5], "Deep dive into interview traps", aDur], ["sat3", "Evening", "Mock Interview", "Practice 5 technical + 3 HR prompts", eDur]] },
+          { day: "Sunday", theme: "Light Review & Reset", tasks: [["sun1", "Morning", "Mistake Notebook", "Retry 5 toughest questions", mDur], ["sun2", "Afternoon", "Company Research", "Shortlist 3 target recruiters", aDur], ["sun3", "Evening", "Weekly Reset", "Update next week's checklist", eDur]] }
+        ]
+      };
+    }
+
+    function withLoader(msg, fn, ms = 320) {
+      state.loading = true;
+      state.loadingMsg = msg;
+      render();
+      setTimeout(() => {
+        state.loading = false;
+        fn();
+        render();
+      }, ms);
+    }
+
+    function navigate(viewId) {
+      state.view = viewId;
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("backdrop").classList.remove("open");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function sampleNoticeHtml(text = "Sample mode active — Live Gemini AI requires a server-side Web project in AI Studio.") {
+      return `<div class="notice-banner">${ICONS.info}<div><strong>Sample Response:</strong> ${escapeHtml(text)}</div></div>`;
+    }
+
+    // ---------- View Renderers ----------
+    function renderDashboard() {
+      const acc = state.stats.aptAnswered ? Math.round((state.stats.aptCorrect / state.stats.aptAnswered) * 100) + "%" : "—";
+      const totalTasks = state.planData.days.reduce((s, d) => s + d.tasks.length, 0);
+      const cards = [
+        { id: "aptitude", title: "Aptitude Assistant", desc: "Generate MCQs in Easy, Medium & Hard levels with instant explanations.", tag: "Quant • Logic • Verbal", bg: "#E8F0FF", color: "#155EEF", icon: "aptitude" },
+        { id: "coding", title: "Coding Assistant", desc: "Beginner step-by-step explanations and copyable code in C, Python & Java.", tag: "C • Python • Java", bg: "#E0F2FE", color: "#0284C7", icon: "coding" },
+        { id: "interview", title: "Interview Coach", desc: "Practice HR and technical questions with structured answer feedback.", tag: "HR • Technical • STAR", bg: "#CCFBF1", color: "#0D9488", icon: "interview" },
+        { id: "planner", title: "Study Planner", desc: "Generate a tailored 7-day weekly timetable based on role and skill level.", tag: "Weekly Checklist", bg: "#E8F0FF", color: "#0A358A", icon: "planner" },
+        { id: "career", title: "Career Guide", desc: "Explore skills, tools & projects for Analyst, SDE, AI/ML & Data Scientist.", tag: "4 Career Tracks", bg: "#E0F2FE", color: "#075985", icon: "career" }
+      ];
+      return `
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;">Campus Placement Ready</span>
+            <h1>Ace Your Campus Placements with Confidence</h1>
+            <p>Practice aptitude MCQs, master beginner coding logic, rehearse mock interviews, and follow a personalized weekly study plan — right in Chrome.</p>
+            <button class="btn btn-white" onclick="navigate('aptitude')">Start Practicing ${ICONS.arrow}</button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg width="200" height="145" viewBox="0 0 200 145" fill="none">
+              <rect x="14" y="88" width="34" height="44" rx="8" fill="rgba(255,255,255,0.22)"/>
+              <rect x="60" y="64" width="34" height="68" rx="8" fill="rgba(255,255,255,0.34)"/>
+              <rect x="106" y="42" width="34" height="90" rx="8" fill="rgba(255,255,255,0.48)"/>
+              <rect x="152" y="16" width="34" height="116" rx="8" fill="#FFFFFF" fill-opacity="0.92"/>
+              <path d="M24 72L76 46L122 28L168 8" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="168" cy="8" r="6" fill="#FFFFFF"/>
+            </svg>
+          </div>
+        </section>
+
+        ${sampleNoticeHtml("This standalone browser version runs fully offline with curated sample responses and saves your checklist progress in localStorage.")}
+
+        <section class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Aptitude Score</div><div class="stat-value">${state.stats.aptCorrect}/${state.stats.aptAnswered}</div><div class="stat-sub">${acc} accuracy</div></div>
+          <div class="stat-card"><div class="stat-label">Coding Guides</div><div class="stat-value">${state.stats.codingViewed}</div><div class="stat-sub">viewed this browser</div></div>
+          <div class="stat-card"><div class="stat-label">Interviews</div><div class="stat-value">${state.stats.interviews}</div><div class="stat-sub">answers reviewed</div></div>
+          <div class="stat-card"><div class="stat-label">Study Plan</div><div class="stat-value">${state.completedTasks.size}/${totalTasks}</div><div class="stat-sub">weekly tasks done</div></div>
+        </section>
+
+        <div class="section-head">
+          <h2>Placement Toolkit</h2>
+          <span class="badge badge-blue">5 Working Features</span>
+        </div>
+
+        <section class="features-grid">
+          ${cards.map(c => `
+            <button class="feature-card" onclick="navigate('${c.id}')">
+              <div class="feature-icon" style="background:${c.bg};color:${c.color}">${ICONS[c.icon]}</div>
+              <h3>${c.title}</h3>
+              <p>${c.desc}</p>
+              <div class="feature-foot"><span>${c.tag}</span>${ICONS.arrow}</div>
+            </button>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderAptitude() {
+      const q = state.aptCurrent;
+      const letters = ["A", "B", "C", "D"];
+      const diffBadge = q.difficulty === "Easy" ? "badge-teal" : q.difficulty === "Medium" ? "badge-amber" : "badge-red";
+      return `
+        ${sampleNoticeHtml()}
+        <div class="card" style="margin-bottom:18px;">
+          <div class="inline-row justify-between" style="margin-bottom:14px;">
+            <span class="control-label" style="margin:0;">Difficulty Level</span>
+            <span class="badge badge-teal">${state.stats.aptCorrect}/${state.stats.aptAnswered} Correct</span>
+          </div>
+          <div class="segmented" style="margin-bottom:16px;">
+            ${["Easy", "Medium", "Hard"].map(d => `<button class="seg-btn ${state.aptDiff === d ? "active" : ""}" onclick="setAptDiff('${d}')">${d}</button>`).join("")}
+          </div>
+          <div class="control-label">Topic Filter</div>
+          <div class="chip-row">
+            ${["Mixed", "Quantitative", "Logical", "Verbal"].map(t => `<button class="chip ${state.aptTopic === t ? "active" : ""}" onclick="setAptTopic('${t}')">${t}</button>`).join("")}
+          </div>
+        </div>
+
+        ${state.loading ? `<div class="card loading-box"><div class="spinner"></div><div>${escapeHtml(state.loadingMsg)}</div></div>` : `
+          <div class="card">
+            <div class="inline-row justify-between" style="margin-bottom:12px;">
+              <span class="badge badge-blue">${q.topic}</span>
+              <span class="badge ${diffBadge}">${q.difficulty}</span>
+            </div>
+            <h2 style="font-size:19px;font-weight:700;color:var(--navy);line-height:1.4;">${escapeHtml(q.q)}</h2>
+            <div class="option-list">
+              ${q.options.map((opt, idx) => {
+                const answered = state.aptSelected !== null;
+                let cls = "option-btn";
+                if (answered && idx === q.correct) cls += " correct";
+                else if (answered && idx === state.aptSelected) cls += " wrong";
+                return `<button class="${cls}" ${answered ? "disabled" : ""} onclick="pickOption(${idx})">
+                  <span class="option-letter">${letters[idx]}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>`;
+              }).join("")}
+            </div>
+            ${state.aptSelected !== null ? `
+              <div class="explanation-box ${state.aptSelected === q.correct ? "is-correct" : ""}">
+                <strong style="display:block;margin-bottom:6px;color:var(--navy);">${state.aptSelected === q.correct ? "Correct! Step-by-step explanation:" : "Answer: " + escapeHtml(q.options[q.correct])}</strong>
+                <p style="font-size:14px;">${escapeHtml(q.exp)}</p>
+                <div class="shortcut-pill"><strong>Placement Shortcut:</strong> ${escapeHtml(q.tip)}</div>
+              </div>
+            ` : ""}
+            <div style="margin-top:18px;">
+              <button class="btn btn-primary" onclick="nextAptitude()">${state.aptSelected !== null ? "Next Question" : "Generate New Question"} ${ICONS.arrow}</button>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderCoding() {
+      const l = state.codeLesson;
+      const ext = l.lang === "C" ? "c" : l.lang === "Python" ? "py" : "java";
+      return `
+        ${sampleNoticeHtml()}
+        <div class="card" style="margin-bottom:18px;">
+          <div class="control-group">
+            <span class="control-label">Programming Language</span>
+            <div class="segmented">
+              ${["C", "Python", "Java"].map(lang => `<button class="seg-btn ${state.codeLang === lang ? "active" : ""}" onclick="setCodeLang('${lang}')">${lang}</button>`).join("")}
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Beginner Placement Problems</span>
+            <div class="chip-row">
+              ${CODING_PROBLEMS.map(p => `<button class="chip ${!state.codeCustom && state.codeProblem === p ? "active" : ""}" onclick="selectCodeProblem('${p}')">${escapeHtml(p)}</button>`).join("")}
+            </div>
+          </div>
+          <div class="inline-row">
+            <input class="input" style="flex:1;min-width:220px;" id="code-custom-input" placeholder="Or enter another beginner problem (e.g. Palindrome, Prime)…" value="${escapeHtml(state.codeCustom)}" oninput="state.codeCustom=this.value" />
+            <button class="btn btn-primary" onclick="explainCoding()">Explain</button>
+          </div>
+        </div>
+
+        ${state.loading ? `<div class="card loading-box"><div class="spinner"></div><div>${escapeHtml(state.loadingMsg)}</div></div>` : `
+          <div class="card">
+            <div class="inline-row justify-between" style="margin-bottom:8px;">
+              <h2 style="font-size:20px;font-weight:800;color:var(--navy);">${escapeHtml(l.title)}</h2>
+              <span class="badge badge-blue">${l.lang} • ${l.diff}</span>
+            </div>
+            <p style="color:var(--muted);font-size:14.5px;margin-bottom:14px;">${escapeHtml(l.summary)}</p>
+            <div class="two-col" style="margin-bottom:18px;">
+              <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;">
+                <div style="font-size:11.5px;color:var(--subtle);font-weight:700;">TIME COMPLEXITY</div>
+                <div style="font-weight:700;color:var(--navy);font-size:14px;">${escapeHtml(l.time)}</div>
+              </div>
+              <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;">
+                <div style="font-size:11.5px;color:var(--subtle);font-weight:700;">SPACE COMPLEXITY</div>
+                <div style="font-weight:700;color:var(--navy);font-size:14px;">${escapeHtml(l.space)}</div>
+              </div>
+            </div>
+            <h3 style="font-size:15px;font-weight:700;color:var(--navy);">Step-by-Step Logic</h3>
+            <ul class="step-list">
+              ${l.steps.map((s, i) => `<li class="step-item"><span class="step-num">${i + 1}</span><span>${escapeHtml(s)}</span></li>`).join("")}
+            </ul>
+
+            <div class="code-card">
+              <div class="code-header">
+                <span>solution.${ext}</span>
+                <button class="copy-btn" id="copy-code-btn" onclick="copyCurrentCode()">Copy Code</button>
+              </div>
+              <pre class="code-body">${escapeHtml(l.code)}</pre>
+              <div class="code-output">&gt; Output: ${escapeHtml(l.output)}</div>
+            </div>
+
+            <div class="trap-box"><strong>Common Placement Trap:</strong> ${escapeHtml(l.trap)}</div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderInterview() {
+      const q = state.intCurrent;
+      const wc = state.intAnswer.trim() ? state.intAnswer.trim().split(/\s+/).length : 0;
+      const f = state.intFeedback;
+      return `
+        ${sampleNoticeHtml("Evaluation feedback is generated locally using sample heuristics.")}
+        <div class="card" style="margin-bottom:18px;">
+          <span class="control-label">Interview Round</span>
+          <div class="segmented">
+            ${["HR", "Technical"].map(t => `<button class="seg-btn ${state.intType === t ? "active" : ""}" onclick="setInterviewType('${t}')">${t} Round</button>`).join("")}
+          </div>
+        </div>
+
+        ${state.loading ? `<div class="card loading-box"><div class="spinner"></div><div>${escapeHtml(state.loadingMsg)}</div></div>` : `
+          <div class="stack">
+            <div class="card">
+              <div class="inline-row justify-between" style="margin-bottom:10px;">
+                <span class="badge badge-sky">${escapeHtml(q.category)}</span>
+                <button class="btn btn-outline" style="padding:7px 12px;font-size:13px;" onclick="nextInterview()">New Prompt</button>
+              </div>
+              <h2 style="font-size:19px;font-weight:700;color:var(--navy);margin-bottom:12px;">${escapeHtml(q.prompt)}</h2>
+              <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13.5px;color:var(--muted);margin-bottom:12px;">
+                <strong style="color:var(--primary);">Coach Hint:</strong> ${escapeHtml(q.hint)}
+              </div>
+              <div class="chip-row">${q.keys.map(k => `<span class="badge badge-neutral">${escapeHtml(k)}</span>`).join("")}</div>
+            </div>
+
+            <div class="card">
+              <label class="control-label" for="interview-answer">Your Answer</label>
+              <textarea id="interview-answer" class="textarea" placeholder="Type how you would answer this question in a real interview (at least 1–2 sentences)…" oninput="state.intAnswer=this.value;document.getElementById('word-count').textContent=(this.value.trim()?this.value.trim().split(/\\s+/).length:0)+' words';">${escapeHtml(state.intAnswer)}</textarea>
+              <div class="inline-row justify-between" style="margin-top:12px;">
+                <span id="word-count" style="font-size:13px;color:var(--subtle);">${wc} words</span>
+                <button class="btn btn-primary" onclick="submitInterview()">Get Feedback ${ICONS.arrow}</button>
+              </div>
+            </div>
+
+            ${state.intError ? `<div class="error-box"><span>${escapeHtml(state.intError)}</span><button class="btn btn-danger" onclick="document.getElementById('interview-answer').focus()">Edit Answer</button></div>` : ""}
+
+            ${f ? `
+              <div class="score-banner">
+                <div class="score-circle">${f.score}/10</div>
+                <div>
+                  <span class="badge badge-amber" style="margin-bottom:4px;">Sample Evaluation</span>
+                  <div style="font-size:19px;font-weight:800;color:var(--navy);">${escapeHtml(f.verdict)}</div>
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="card">
+                  <h3 style="font-size:15px;font-weight:700;color:var(--teal-text);margin-bottom:8px;">What Worked Well</h3>
+                  <ul class="bullet-list">${f.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+                </div>
+                <div class="card">
+                  <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">How to Strengthen It</h3>
+                  <ul class="bullet-list">${f.improvements.length ? f.improvements.map(s => `<li>${escapeHtml(s)}</li>`).join("") : "<li>Great coverage — practice delivering it naturally in under 90 seconds.</li>"}</ul>
+                </div>
+              </div>
+              <div class="card" style="background:#ECFDF8;border-color:rgba(13,148,136,0.3);">
+                <h3 style="font-size:15px;font-weight:700;color:var(--teal-text);margin-bottom:6px;">Sample Strong Answer</h3>
+                <p style="font-size:14px;">${escapeHtml(f.model)}</p>
+              </div>
+            ` : ""}
+          </div>
+        `}
+      `;
+    }
+
+    function renderPlanner() {
+      const plan = state.planData;
+      const total = plan.days.reduce((s, d) => s + d.tasks.length, 0);
+      const done = plan.days.reduce((s, d) => s + d.tasks.filter(t => state.completedTasks.has(t[0])).length, 0);
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return `
+        ${sampleNoticeHtml()}
+        <div class="card">
+          <div class="two-col">
+            <div class="control-group">
+              <span class="control-label">Skill Level</span>
+              <div class="segmented">
+                ${["Beginner", "Intermediate", "Advanced"].map(s => `<button class="seg-btn ${state.planSkill === s ? "active" : ""}" onclick="state.planSkill='${s}';render();">${s}</button>`).join("")}
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="control-label">Daily Study Time</span>
+              <div class="segmented">
+                ${[2, 4, 6].map(h => `<button class="seg-btn ${state.planHours === h ? "active" : ""}" onclick="state.planHours=${h};render();">${h} hrs/day</button>`).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Target Job Role</span>
+            <div class="chip-row">
+              ${Object.keys(ROLE_FOCUS).map(r => `<button class="chip ${state.planRole === r ? "active" : ""}" onclick="state.planRole='${r}';render();">${r}</button>`).join("")}
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="generatePlan()">Generate Weekly Timetable ${ICONS.arrow}</button>
+        </div>
+
+        ${state.loading ? `<div class="card loading-box" style="margin-top:18px;"><div class="spinner"></div><div>${escapeHtml(state.loadingMsg)}</div></div>` : `
+          <div class="progress-wrap">
+            <div class="inline-row justify-between">
+              <strong style="color:var(--navy);">Weekly Progress</strong>
+              <span style="font-weight:700;color:var(--primary);">${done} / ${total} tasks (${pct}%)</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div style="font-size:13px;color:var(--primary-text);">${escapeHtml(plan.goal)}</div>
+          </div>
+          <div class="days-grid">
+            ${plan.days.map(d => `
+              <div class="day-card">
+                <div class="inline-row justify-between">
+                  <strong style="font-size:17px;color:var(--primary);">${d.day}</strong>
+                  <span class="badge badge-blue">${d.theme}</span>
+                </div>
+                ${d.tasks.map(([id, slot, topic, desc, dur]) => {
+                  const checked = state.completedTasks.has(id);
+                  return `<label class="task-row ${checked ? "done" : ""}">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTask('${id}')" />
+                    <div style="flex:1;min-width:0;">
+                      <div class="task-title">${slot} • ${topic}</div>
+                      <div class="task-desc">${desc}</div>
+                    </div>
+                    <span class="badge badge-neutral">${dur}</span>
+                  </label>`;
+                }).join("")}
+              </div>
+            `).join("")}
+          </div>
+        `}
+      `;
+    }
+
+    function renderCareer() {
+      const r = CAREER_DATA[state.careerRole];
+      return `
+        ${sampleNoticeHtml()}
+        <div class="role-grid">
+          ${Object.keys(CAREER_DATA).map(role => `
+            <button class="role-btn ${state.careerRole === role ? "active" : ""}" onclick="selectCareer('${role}')">
+              ${role}
+            </button>
+          `).join("")}
+        </div>
+        ${state.loading ? `<div class="card loading-box"><div class="spinner"></div><div>${escapeHtml(state.loadingMsg)}</div></div>` : `
+          <div class="stack">
+            <div class="card">
+              <h2 style="font-size:22px;font-weight:800;color:var(--primary);margin-bottom:6px;">${state.careerRole}</h2>
+              <p style="font-size:15px;color:var(--text);">${escapeHtml(r.overview)}</p>
+            </div>
+            <div class="two-col">
+              <div class="card">
+                <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:10px;">Core Skills to Master</h3>
+                <ul class="bullet-list">${r.skills.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+              </div>
+              <div class="card">
+                <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:10px;">Tools & Technologies</h3>
+                <div class="chip-row" style="margin-bottom:16px;">${r.tools.map(t => `<span class="badge badge-blue">${escapeHtml(t)}</span>`).join("")}</div>
+                <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;">What Interviewers Ask</h3>
+                <ul class="bullet-list">${r.interview.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:10px;">Standout Resume Projects</h3>
+              <ol class="bullet-list" style="list-style:decimal;">${r.projects.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ol>
+            </div>
+            <div class="card" style="background:#ECFDF8;border-color:rgba(13,148,136,0.35);">
+              <strong style="color:var(--teal-text);display:block;margin-bottom:4px;">Recommended Next Milestone</strong>
+              <p style="color:var(--teal-text);font-size:14.5px;">${escapeHtml(r.milestone)}</p>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    // ---------- Actions ----------
+    window.navigate = navigate;
+    window.setAptDiff = d => { state.aptDiff = d; state.aptSelected = null; withLoader(`Loading ${d.toLowerCase()} aptitude question…`, () => { state.aptCurrent = pickAptitude(); }); };
+    window.setAptTopic = t => { state.aptTopic = t; state.aptSelected = null; withLoader(`Filtering ${t.toLowerCase()} questions…`, () => { state.aptCurrent = pickAptitude(); }); };
+    window.nextAptitude = () => { state.aptSelected = null; withLoader("Generating next aptitude question…", () => { state.aptCurrent = pickAptitude(); }); };
+    window.pickOption = idx => {
+      if (state.aptSelected !== null) return;
+      state.aptSelected = idx;
+      state.stats.aptAnswered++;
+      if (idx === state.aptCurrent.correct) state.stats.aptCorrect++;
+      persist();
+      render();
+    };
+
+    window.setCodeLang = lang => { state.codeLang = lang; explainCoding(); };
+    window.selectCodeProblem = p => { state.codeProblem = p; state.codeCustom = ""; explainCoding(); };
+    window.explainCoding = () => {
+      const target = state.codeCustom.trim() || state.codeProblem;
+      withLoader(`Preparing ${state.codeLang} walkthrough for "${target}"…`, () => {
+        state.codeLesson = getCodingLesson(state.codeLang, target);
+        state.stats.codingViewed++;
+        persist();
+      });
+    };
+    window.copyCurrentCode = () => {
+      const code = state.codeLesson.code;
+      const done = () => {
+        const btn = document.getElementById("copy-code-btn");
+        if (btn) { btn.textContent = "Copied!"; setTimeout(() => { btn.textContent = "Copy Code"; }, 1600); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopy(code, done));
+      } else {
+        fallbackCopy(code, done);
+      }
+    };
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    window.setInterviewType = t => { state.intType = t; nextInterview(); };
+    window.nextInterview = () => {
+      state.intAnswer = "";
+      state.intFeedback = null;
+      state.intError = null;
+      withLoader(`Preparing ${state.intType} interview prompt…`, () => { state.intCurrent = pickInterview(); });
+    };
+    window.submitInterview = () => {
+      const ans = state.intAnswer.trim();
+      if (ans.length < 15) {
+        state.intError = "Please write at least a sentence or two (15+ characters) so we can evaluate your answer.";
+        state.intFeedback = null;
+        render();
+        return;
+      }
+      state.intError = null;
+      withLoader("Evaluating your response…", () => {
+        const wc = ans.split(/\s+/).length;
+        const low = ans.toLowerCase();
+        const hasEx = ["example", "project", "built", "team", "result", "instance"].some(k => low.includes(k));
+        const hasFlow = ["first", "because", "therefore", "however", "difference", "while", "then"].some(k => low.includes(k));
+        const score = wc >= 40 && hasEx && hasFlow ? 9 : wc >= 28 && (hasEx || hasFlow) ? 8 : wc >= 18 ? 7 : 6;
+        const strengths = [wc >= 25 ? "Good depth explaining your reasoning." : "Concise opening that is easy to follow."];
+        if (hasEx) strengths.push("Grounded with a concrete example or project.");
+        if (hasFlow) strengths.push("Clear logical transitions connecting your ideas.");
+        const improvements = [];
+        if (!hasEx) improvements.push("Include one real college project or teamwork example.");
+        if (!hasFlow) improvements.push("Add structure with words like 'First…', 'Specifically…', 'As a result…'.");
+        if (wc < 30) improvements.push("Expand slightly on the outcome or trade-off.");
+        state.intFeedback = {
+          score,
+          verdict: score >= 9 ? "Interview-Ready Response" : score >= 8 ? "Strong Answer" : score >= 7 ? "Solid Foundation" : "Good Start — Add Detail",
+          strengths,
+          improvements,
+          model: state.intCurrent.model
+        };
+        state.stats.interviews++;
+        persist();
+      }, 420);
+    };
+
+    window.generatePlan = () => {
+      withLoader(`Building weekly ${state.planRole} timetable…`, () => {
+        state.planData = buildWeeklyPlan();
+        state.completedTasks.clear();
+        persist();
+      }, 360);
+    };
+    window.toggleTask = id => {
+      if (state.completedTasks.has(id)) state.completedTasks.delete(id);
+      else state.completedTasks.add(id);
+      persist();
+      render();
+    };
+
+    window.selectCareer = role => {
+      state.careerRole = role;
+      withLoader(`Loading ${role} skill roadmap…`, () => {}, 220);
+    };
+
+    // ---------- Render Loop ----------
+    function render() {
+      const navList = document.getElementById("nav-list");
+      navList.innerHTML = NAV_ITEMS.map(item => `
+        <button class="nav-btn ${state.view === item.id ? "active" : ""}" onclick="navigate('${item.id}')">
+          ${ICONS[item.icon]}
+          <span>${item.label}</span>
+        </button>
+      `).join("");
+
+      const activeMeta = NAV_ITEMS.find(n => n.id === state.view) || NAV_ITEMS[0];
+      document.getElementById("topbar-title").textContent = activeMeta.label;
+      document.getElementById("topbar-sub").textContent = activeMeta.sub;
+
+      const root = document.getElementById("view-root");
+      if (state.view === "dashboard") root.innerHTML = renderDashboard();
+      else if (state.view === "aptitude") root.innerHTML = renderAptitude();
+      else if (state.view === "coding") root.innerHTML = renderCoding();
+      else if (state.view === "interview") root.innerHTML = renderInterview();
+      else if (state.view === "planner") root.innerHTML = renderPlanner();
+      else if (state.view === "career") root.innerHTML = renderCareer();
+    }
+
+    // Mobile drawer
+    document.getElementById("menu-toggle").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("backdrop").classList.toggle("open");
+    });
+    document.getElementById("backdrop").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("backdrop").classList.remove("open");
+    });
+
+    render();
+  </script>
+</body>
+</html>

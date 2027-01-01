@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">PlacementMate AI</string>
+    <string name="tagline">Smart Campus Placement Prep</string>
+    <string name="firebase_notice_title">Sample Mode Active</string>
+    <string name="firebase_notice_body">Live Gemini AI requires Firebase. Showing clearly labeled sample responses for every tool.</string>
+    <string name="firebase_notice_compact">Sample response — AI features require Firebase to connect to Gemini.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_aptitude">Aptitude</string>
+    <string name="nav_coding">Coding</string>
+    <string name="nav_interview">Interview</string>
+    <string name="nav_career">Roadmap</string>
+    <string name="retry">Retry</string>
+    <string name="generate_new">Generate</string>
+    <string name="copy_code">Copy Code</string>
+    <string name="code_copied">Code copied to clipboard</string>
+    <string name="back_cd">Navigate back</string>
+</resources>
